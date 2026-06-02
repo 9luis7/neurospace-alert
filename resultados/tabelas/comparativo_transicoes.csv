@@ -1,0 +1,7 @@
+﻿grupo,ajuste,V_limiar,taxa_chaveamento,primeiro_LED_nao_apagado_min,primeiro_LED_vermelho_min,estado_memristor_final,LED_final
+Original,Ajuste_A_sensivel,24,0.006,170,190,1.0,VERMELHO
+Original,Ajuste_B_equilibrado,28,0.005,205,225,0.991,VERMELHO
+Original,Ajuste_C_conservador,32,0.004,245,280,0.786,VERMELHO
+Alterado,Ajuste_A_sensivel_alterado,25,0.006,180,195,1.0,VERMELHO
+Alterado,Ajuste_B_equilibrado_alterado,29,0.005,210,235,0.98,VERMELHO
+Alterado,Ajuste_C_conservador_alterado,33,0.004,260,300,0.67,VERMELHO

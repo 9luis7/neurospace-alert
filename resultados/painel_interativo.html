@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NeuroSpace Alert | Painel Interativo</title>
+  <style>
+    :root {
+      --bg: #f5f8f1;
+      --surface: #fbfcf7;
+      --surface-strong: #ffffff;
+      --ink: #24312d;
+      --muted: #68776f;
+      --line: #dbe3d8;
+      --teal: #177e89;
+      --teal-soft: #dceff0;
+      --green: #3f8f63;
+      --yellow: #d69b21;
+      --red: #c94c43;
+      --blue: #476c9b;
+      --shadow: 0 18px 45px rgba(36, 49, 45, 0.10);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Candara, "Trebuchet MS", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(23, 126, 137, 0.08) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(23, 126, 137, 0.06) 1px, transparent 1px),
+        var(--bg);
+      background-size: 46px 46px;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+      gap: 22px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    section {
+      margin-top: 18px;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    h1 {
+      max-width: 780px;
+      margin-bottom: 14px;
+      font-size: clamp(2.4rem, 5vw, 5.6rem);
+      line-height: 0.92;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin-bottom: 12px;
+      font-size: clamp(1.35rem, 2.6vw, 2.15rem);
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .panel {
+      background: color-mix(in srgb, var(--surface), white 35%);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-copy {
+      padding: clamp(24px, 5vw, 48px);
+      min-height: 390px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        linear-gradient(135deg, rgba(23, 126, 137, 0.13), transparent 44%),
+        var(--surface);
+    }
+
+    .eyebrow {
+      margin-bottom: 18px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--teal);
+    }
+
+    .lead {
+      max-width: 720px;
+      margin-bottom: 0;
+      font-size: 1.08rem;
+    }
+
+    .scenario {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+      align-content: space-between;
+    }
+
+    .orbital {
+      height: 190px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        radial-gradient(circle at 68% 38%, #d7d0bf 0 12%, transparent 13%),
+        linear-gradient(155deg, #203b39 0%, #2d5852 48%, #6f8f79 100%);
+    }
+
+    .orbital::before {
+      content: "";
+      position: absolute;
+      left: -12%;
+      right: -12%;
+      bottom: -62px;
+      height: 118px;
+      border-radius: 50%;
+      background: #d8dbc8;
+      box-shadow: inset 0 18px 30px rgba(36, 49, 45, 0.16);
+    }
+
+    .rover {
+      position: absolute;
+      left: 34px;
+      bottom: 54px;
+      width: 116px;
+      height: 52px;
+      border: 2px solid #eef5ed;
+      background: rgba(245, 248, 241, 0.92);
+      clip-path: polygon(9% 28%, 72% 28%, 88% 58%, 88% 76%, 8% 76%);
+    }
+
+    .rover::before,
+    .rover::after {
+      content: "";
+      position: absolute;
+      bottom: -16px;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      border: 5px solid #24312d;
+      background: #d6e8e7;
+    }
+
+    .rover::before { left: 18px; }
+    .rover::after { right: 17px; }
+
+    .mast {
+      position: absolute;
+      left: 82px;
+      bottom: 106px;
+      width: 3px;
+      height: 54px;
+      background: #eef5ed;
+    }
+
+    .mast::after {
+      content: "";
+      position: absolute;
+      left: -11px;
+      top: -13px;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 0 8px rgba(214, 155, 33, 0.18);
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mini-stat {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface-strong);
+    }
+
+    .mini-stat b {
+      display: block;
+      font-size: 1.2rem;
+    }
+
+    .mini-stat span {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .section-head {
+      display: flex;
+      gap: 16px;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-head p {
+      max-width: 620px;
+      margin-bottom: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .grid.two {
+      grid-template-columns: minmax(310px, 0.78fr) minmax(0, 1.22fr);
+    }
+
+    .card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface-strong);
+    }
+
+    .profile-card {
+      display: grid;
+      gap: 12px;
+    }
+
+    .profile-card.recommended {
+      border-color: color-mix(in srgb, var(--green), white 42%);
+      background: linear-gradient(180deg, #ffffff, #f1f8f2);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink);
+      background: #f7f9f4;
+    }
+
+    .tag.original { border-color: #b7c7d9; background: #eef4fa; color: var(--blue); }
+    .tag.adjusted { border-color: #b9d7c3; background: #edf8ef; color: var(--green); }
+    .tag.warning { border-color: #ead49a; background: #fff6d9; color: #8a620b; }
+    .tag.danger { border-color: #efc1bd; background: #fff0ef; color: var(--red); }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .metric {
+      min-height: 118px;
+      padding: 16px;
+      display: grid;
+      align-content: space-between;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface-strong);
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .metric strong {
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      line-height: 1;
+    }
+
+    .controls {
+      display: grid;
+      gap: 18px;
+    }
+
+    .segments {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #eef4ed;
+    }
+
+    button {
+      min-height: 42px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--ink);
+      background: transparent;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    button.active {
+      border-color: color-mix(in srgb, var(--teal), white 30%);
+      background: var(--surface-strong);
+      box-shadow: 0 8px 18px rgba(36, 49, 45, 0.08);
+      color: var(--teal);
+    }
+
+    .range-row {
+      display: grid;
+      gap: 8px;
+    }
+
+    .range-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 800;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+    }
+
+    .readout {
+      padding: 14px;
+      border: 1px solid color-mix(in srgb, var(--teal), white 70%);
+      border-radius: var(--radius);
+      background: var(--teal-soft);
+    }
+
+    .readout p {
+      margin-bottom: 0;
+      color: #31575a;
+    }
+
+    .chart-card {
+      min-height: 300px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .chart {
+      min-height: 230px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fffefa;
+      overflow: hidden;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .legend span {
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface-strong);
+    }
+
+    .timeline-note {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    footer {
+      margin-top: 22px;
+      padding: 24px;
+      border: 1px solid color-mix(in srgb, var(--green), white 50%);
+      border-radius: var(--radius);
+      background: #edf7ee;
+    }
+
+    footer p {
+      margin-bottom: 0;
+      color: #3d6048;
+    }
+
+    @media (max-width: 920px) {
+      header,
+      .grid,
+      .grid.two,
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy {
+        min-height: auto;
+      }
+
+      .section-head {
+        display: block;
+      }
+    }
+
+    @media (max-width: 620px) {
+      main {
+        width: min(100% - 20px, 1180px);
+        padding-top: 10px;
+      }
+
+      .segments,
+      .stats-strip {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: clamp(2.15rem, 14vw, 3.4rem);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="hero-copy panel">
+        <div>
+          <div class="eyebrow">NeuroSpace Alert</div>
+          <h1>O que este painel mostra</h1>
+          <p class="lead">Um painel interativo para ver como limiar e taxa de chaveamento mudam o tempo de resposta de um sensor neuromórfico. Menos tabela, mais causa e efeito.</p>
+        </div>
+      </div>
+      <aside class="scenario panel">
+        <div class="orbital" aria-hidden="true">
+          <div class="mast"></div>
+          <div class="rover"></div>
+        </div>
+        <div>
+          <h2>Cenário escolhido</h2>
+          <p>O cenário é um rover ou módulo lunar monitorando radiação, poeira e temperatura. Esses sinais viram uma tensão de entrada. Quando a tensão supera o limiar, o memristor acumula estado e o LED muda de APAGADO para AMARELO ou VERMELHO.</p>
+        </div>
+        <div class="stats-strip" id="scenarioStats"></div>
+      </aside>
+    </header>
+
+    <section>
+      <div class="section-head">
+        <div>
+          <h2>Perfis de decisão</h2>
+          <p>Os nomes abaixo substituem os ajustes técnicos do notebook por escolhas semânticas. Original usa os valores base. Ajustado aumenta o limiar em 1 V para reduzir sensibilidade.</p>
+        </div>
+      </div>
+      <div class="grid" id="profileCards"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div>
+          <h2>Antes e depois</h2>
+          <p>A comparação mostra quanto o ajuste atrasa o primeiro aviso e o primeiro alerta vermelho. Isso ajuda a enxergar o custo de reduzir sensibilidade.</p>
+        </div>
+      </div>
+      <div class="metric-grid" id="beforeAfterMetrics"></div>
+      <div class="table-wrap" style="margin-top: 12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Perfil</th>
+              <th>Original</th>
+              <th>Ajustado</th>
+              <th>Diferença</th>
+            </tr>
+          </thead>
+          <tbody id="transitionTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div>
+          <h2>Explore os parâmetros</h2>
+          <p>Escolha um perfil base e ajuste o limiar ou a taxa. O navegador recalcula a simulação com a mesma lógica do notebook.</p>
+        </div>
+      </div>
+      <div class="grid two">
+        <div class="card controls">
+          <div>
+            <h3>Perfil base</h3>
+            <div class="segments" id="profileButtons"></div>
+          </div>
+          <div class="range-row">
+            <label class="range-label" for="thresholdInput">
+              <span>V_limiar</span>
+              <strong><span id="thresholdValue">29</span> V</strong>
+            </label>
+            <input id="thresholdInput" type="range" min="22" max="36" step="0.5" value="29">
+          </div>
+          <div class="range-row">
+            <label class="range-label" for="rateInput">
+              <span>taxa_chaveamento</span>
+              <strong><span id="rateValue">0.005</span></strong>
+            </label>
+            <input id="rateInput" type="range" min="0.002" max="0.009" step="0.0005" value="0.005">
+          </div>
+          <div class="readout">
+            <h3>Interpretação automática</h3>
+            <p id="autoInterpretation"></p>
+          </div>
+        </div>
+        <div class="metric-grid" id="interactiveMetrics"></div>
+      </div>
+    </section>
+
+    <section class="grid two">
+      <div class="card chart-card">
+        <h3>Estado do memristor</h3>
+        <div class="chart" id="memristorChart"></div>
+        <div class="legend" id="memristorLegend"></div>
+      </div>
+      <div class="card chart-card">
+        <h3>Linha do tempo do LED</h3>
+        <div class="chart" id="ledChart"></div>
+        <div class="legend" id="ledLegend"></div>
+        <div class="timeline-note">AMARELO representa observação. VERMELHO representa alerta crítico.</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="card chart-card">
+        <h3>V_entrada com limiar atual</h3>
+        <div class="chart" id="voltageChart"></div>
+        <div class="legend" id="voltageLegend"></div>
+      </div>
+    </section>
+
+    <footer>
+      <h2>Conclusão</h2>
+      <p>A recomendação é o <strong>Guardião Equilibrado ajustado</strong>. Ele reduz um pouco a sensibilidade sem atrasar demais o alerta vermelho, mantendo uma resposta útil para segurança operacional.</p>
+    </footer>
+  </main>
+
+  <script>
+    const DATA = [
+      [0,22.6,0.27,11.5],[5,22.2,0.23,6.0],[10,22.8,0.23,10.1],[15,23.5,0.32,13.5],[20,22.3,0.35,7.3],
+      [25,22.4,0.29,8.3],[30,23.8,0.34,9.9],[35,23.3,0.33,8.9],[40,22.6,0.30,7.1],[45,23.4,0.35,10.7],
+      [50,22.8,0.41,8.8],[55,23.0,0.36,12.3],[60,23.7,0.44,10.0],[65,22.4,0.29,15.4],[70,22.8,0.45,11.4],
+      [75,23.9,0.44,13.0],[80,23.9,0.45,16.1],[85,25.2,0.50,12.9],[90,24.7,0.44,16.8],[95,24.8,0.55,20.1],
+      [100,27.3,0.62,15.5],[105,26.7,0.70,20.4],[110,27.5,0.67,22.1],[115,27.1,0.72,24.7],[120,28.4,0.79,22.5],
+      [125,29.6,0.91,24.2],[130,29.5,0.95,29.9],[135,31.5,0.98,31.6],[140,31.7,1.10,33.8],[145,32.8,1.16,36.3],
+      [150,33.6,1.28,36.7],[155,36.3,1.29,41.0],[160,36.0,1.39,43.6],[165,36.3,1.47,44.1],[170,38.6,1.50,51.7],
+      [175,38.1,1.65,51.3],[180,40.0,1.73,50.4],[185,39.4,1.79,56.3],[190,40.7,1.86,55.2],[195,42.6,1.87,60.7],
+      [200,43.7,1.98,63.4],[205,44.1,2.04,61.2],[210,44.5,2.07,66.4],[215,45.0,2.15,66.8],[220,44.7,2.22,69.0],
+      [225,45.7,2.31,72.3],[230,46.3,2.28,69.2],[235,47.8,2.32,69.1],[240,47.7,2.33,69.8],[245,46.5,2.29,70.7],
+      [250,48.2,2.39,72.9],[255,48.0,2.41,74.3],[260,48.0,2.52,74.8],[265,49.1,2.43,76.3],[270,49.6,2.47,75.1],
+      [275,49.6,2.47,78.4],[280,48.5,2.43,75.3],[285,49.0,2.53,81.5],[290,49.6,2.53,77.6],[295,50.1,2.53,74.8],
+      [300,49.2,2.47,74.6]
+    ].map(([tempo_min, temperatura_C, radiacao_uSv_h, poeira_pct]) => ({ tempo_min, temperatura_C, radiacao_uSv_h, poeira_pct }));
+
+    const PROFILES = {
+      sentinela: {
+        title: "Sentinela Sensível",
+        short: "Sentinela",
+        description: "Alerta mais cedo, bom para segurança, mas pode ser mais sensível a ruído.",
+        original: { threshold: 24, rate: 0.006 },
+        adjusted: { threshold: 25, rate: 0.006 },
+        color: "#c94c43"
+      },
+      guardiao: {
+        title: "Guardião Equilibrado",
+        short: "Guardião",
+        description: "Meio termo recomendado para equilibrar resposta e estabilidade.",
+        original: { threshold: 28, rate: 0.005 },
+        adjusted: { threshold: 29, rate: 0.005 },
+        color: "#3f8f63",
+        recommended: true
+      },
+      filtro: {
+        title: "Filtro Conservador",
+        short: "Filtro",
+        description: "Alerta mais tarde, reduz falso alerta, mas pode atrasar resposta.",
+        original: { threshold: 32, rate: 0.004 },
+        adjusted: { threshold: 33, rate: 0.004 },
+        color: "#476c9b"
+      }
+    };
+
+    const LED_COLORS = {
+      APAGADO: "#9aa69f",
+      AMARELO: "#d69b21",
+      VERMELHO: "#c94c43"
+    };
+
+    const state = {
+      profileKey: "guardiao",
+      threshold: PROFILES.guardiao.adjusted.threshold,
+      rate: PROFILES.guardiao.adjusted.rate
+    };
+
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+    const fmtMin = value => value === null ? "não ocorreu" : `${value} min`;
+    const fmtRate = value => Number(value).toFixed(4).replace(/0$/, "");
+
+    function simulate(params) {
+      let w = 0;
+      const dt = 5;
+      const rows = DATA.map(row => {
+        const tempNorm = clamp((row.temperatura_C - 20) / (55 - 20), 0, 1);
+        const radNorm = clamp((row.radiacao_uSv_h - 0.25) / (2.5 - 0.25), 0, 1);
+        const poeiraNorm = clamp(row.poeira_pct / 100, 0, 1);
+        const indiceSensor = 0.45 * tempNorm + 0.35 * radNorm + 0.20 * poeiraNorm;
+        const voltage = Math.round((15 + 25 * indiceSensor) * 100) / 100;
+
+        if (voltage > params.threshold) {
+          w = Math.min(1, w + params.rate * (voltage - params.threshold) * dt * (1 - w));
+        } else {
+          w = Math.max(0, w - 0.002 * dt * w);
+        }
+
+        const memristor = Math.round(w * 1000) / 1000;
+        const led = memristor >= 0.65 ? "VERMELHO" : memristor >= 0.35 ? "AMARELO" : "APAGADO";
+        return { ...row, voltage, memristor, led };
+      });
+
+      return {
+        rows,
+        firstOn: firstLed(rows, led => led !== "APAGADO"),
+        firstRed: firstLed(rows, led => led === "VERMELHO"),
+        finalState: rows.at(-1).memristor,
+        finalLed: rows.at(-1).led
+      };
+    }
+
+    function firstLed(rows, predicate) {
+      const hit = rows.find(row => predicate(row.led));
+      return hit ? hit.tempo_min : null;
+    }
+
+    function profileRuns(profile) {
+      return {
+        original: simulate(profile.original),
+        adjusted: simulate(profile.adjusted)
+      };
+    }
+
+    function renderStaticSections() {
+      const maxTemp = Math.max(...DATA.map(row => row.temperatura_C));
+      const maxRad = Math.max(...DATA.map(row => row.radiacao_uSv_h));
+      const maxDust = Math.max(...DATA.map(row => row.poeira_pct));
+      document.getElementById("scenarioStats").innerHTML = [
+        ["5 h", "janela simulada"],
+        [`${maxTemp.toFixed(1)} C`, "maior temperatura"],
+        [`${maxRad.toFixed(2)} uSv/h`, "maior radiação"]
+      ].map(([value, label]) => `<div class="mini-stat"><b>${value}</b><span>${label}</span></div>`).join("");
+
+      document.getElementById("profileCards").innerHTML = Object.entries(PROFILES).map(([key, profile]) => `
+        <article class="profile-card card ${profile.recommended ? "recommended" : ""}">
+          <div class="tag-row">
+            <span class="tag">${profile.title}</span>
+            ${profile.recommended ? `<span class="tag adjusted">Recomendado</span>` : ""}
+          </div>
+          <p>${profile.description}</p>
+          <div class="tag-row">
+            <span class="tag original">Original: ${profile.original.threshold} V, taxa ${fmtRate(profile.original.rate)}</span>
+            <span class="tag adjusted">Ajustado: ${profile.adjusted.threshold} V, taxa ${fmtRate(profile.adjusted.rate)}</span>
+          </div>
+        </article>
+      `).join("");
+
+      const runs = Object.entries(PROFILES).map(([key, profile]) => ({ key, profile, ...profileRuns(profile) }));
+      const guard = runs.find(item => item.key === "guardiao");
+      document.getElementById("beforeAfterMetrics").innerHTML = [
+        ["Guardião original", fmtMin(guard.original.firstOn), "primeiro LED ativo"],
+        ["Guardião ajustado", fmtMin(guard.adjusted.firstOn), "primeiro LED ativo"],
+        ["Alerta vermelho", `${deltaLabel(guard.original.firstRed, guard.adjusted.firstRed)}`, "mudança no vermelho"],
+        ["Estado final ajustado", guard.adjusted.finalState.toFixed(3), "memristor"]
+      ].map(([label, value, note]) => `
+        <div class="metric">
+          <span>${label}</span>
+          <strong>${value}</strong>
+          <p>${note}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("transitionTable").innerHTML = runs.map(({ profile, original, adjusted }) => `
+        <tr>
+          <td><strong>${profile.title}</strong></td>
+          <td>AMARELO ${fmtMin(original.firstOn)}<br>VERMELHO ${fmtMin(original.firstRed)}</td>
+          <td>AMARELO ${fmtMin(adjusted.firstOn)}<br>VERMELHO ${fmtMin(adjusted.firstRed)}</td>
+          <td>${deltaLabel(original.firstOn, adjusted.firstOn)} no primeiro aviso<br>${deltaLabel(original.firstRed, adjusted.firstRed)} no vermelho</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("profileButtons").innerHTML = Object.entries(PROFILES).map(([key, profile]) => `
+        <button type="button" data-profile="${key}" class="${key === state.profileKey ? "active" : ""}">${profile.short}</button>
+      `).join("");
+    }
+
+    function deltaLabel(original, adjusted) {
+      if (original === null || adjusted === null) return "sem comparação";
+      const delta = adjusted - original;
+      return delta === 0 ? "sem atraso" : `+${delta} min`;
+    }
+
+    function interpretation(profile, original, custom) {
+      const delayYellow = custom.firstOn === null || original.firstOn === null ? null : custom.firstOn - original.firstOn;
+      const delayRed = custom.firstRed === null || original.firstRed === null ? null : custom.firstRed - original.firstRed;
+      const thresholdMove = state.threshold - profile.original.threshold;
+      const rateMove = state.rate - profile.original.rate;
+
+      if (custom.firstRed === null) {
+        return "Com estes parâmetros o LED não chega ao vermelho dentro das 5 horas. Isso reduz falso alerta, mas pode ser tarde demais para uma missão crítica.";
+      }
+
+      if (delayRed !== null && delayRed >= 20) {
+        return `O alerta vermelho ficou ${delayRed} minutos mais tarde que o original. A configuração está mais seletiva, mas a resposta pode atrasar.`;
+      }
+
+      if (delayYellow !== null && delayYellow <= 0 && thresholdMove <= 0) {
+        return "A resposta ficou muito sensível. É boa para segurança imediata, mas aumenta a chance de reagir a ruído do ambiente.";
+      }
+
+      if (Math.abs(thresholdMove - 1) < 0.01 && Math.abs(rateMove) < 0.00001) {
+        return "Este é o ajuste esperado: sobe 1 V no limiar, reduz sensibilidade e mantém a taxa original do perfil.";
+      }
+
+      return "A configuração mantém o sensor operante e permite observar o equilíbrio entre alerta cedo e estabilidade.";
+    }
+
+    function renderInteractive() {
+      const profile = PROFILES[state.profileKey];
+      const original = simulate(profile.original);
+      const custom = simulate({ threshold: state.threshold, rate: state.rate });
+
+      document.querySelectorAll("[data-profile]").forEach(button => {
+        button.classList.toggle("active", button.dataset.profile === state.profileKey);
+      });
+
+      document.getElementById("thresholdValue").textContent = Number(state.threshold).toFixed(1).replace(".0", "");
+      document.getElementById("rateValue").textContent = fmtRate(state.rate);
+      document.getElementById("autoInterpretation").textContent = interpretation(profile, original, custom);
+
+      document.getElementById("interactiveMetrics").innerHTML = [
+        ["Perfil selecionado", profile.title, "original comparado ao customizado"],
+        ["Primeiro LED ativo", fmtMin(custom.firstOn), `Original: ${fmtMin(original.firstOn)}`],
+        ["Primeiro vermelho", fmtMin(custom.firstRed), `Original: ${fmtMin(original.firstRed)}`],
+        ["Memristor final", custom.finalState.toFixed(3), `LED final: ${custom.finalLed}`]
+      ].map(([label, value, note]) => `
+        <div class="metric">
+          <span>${label}</span>
+          <strong>${value}</strong>
+          <p>${note}</p>
+        </div>
+      `).join("");
+
+      drawLineChart("memristorChart", "memristorLegend", [
+        { name: `${profile.short} original`, color: profile.color, points: original.rows.map(row => ({ x: row.tempo_min, y: row.memristor })) },
+        { name: "Ajustado ou customizado", color: "#177e89", points: custom.rows.map(row => ({ x: row.tempo_min, y: row.memristor })) }
+      ], { yMin: 0, yMax: 1, thresholds: [
+        { value: 0.35, color: "#d69b21", label: "observação" },
+        { value: 0.65, color: "#c94c43", label: "alerta" }
+      ]});
+
+      drawLedTimeline("ledChart", "ledLegend", [
+        { name: `${profile.short} original`, rows: original.rows },
+        { name: "Ajustado ou customizado", rows: custom.rows }
+      ]);
+
+      drawLineChart("voltageChart", "voltageLegend", [
+        { name: "V_entrada", color: "#24312d", points: custom.rows.map(row => ({ x: row.tempo_min, y: row.voltage })) }
+      ], { yMin: 14, yMax: 40, thresholds: [
+        { value: state.threshold, color: "#177e89", label: `limiar ${Number(state.threshold).toFixed(1).replace(".0", "")} V` }
+      ]});
+    }
+
+    function drawLineChart(targetId, legendId, series, options = {}) {
+      const target = document.getElementById(targetId);
+      const legend = document.getElementById(legendId);
+      const width = 900;
+      const height = 290;
+      const margin = { top: 26, right: 26, bottom: 36, left: 48 };
+      const allPoints = series.flatMap(item => item.points);
+      const xMin = Math.min(...allPoints.map(point => point.x));
+      const xMax = Math.max(...allPoints.map(point => point.x));
+      const yMin = options.yMin ?? Math.min(...allPoints.map(point => point.y));
+      const yMax = options.yMax ?? Math.max(...allPoints.map(point => point.y));
+      const plotW = width - margin.left - margin.right;
+      const plotH = height - margin.top - margin.bottom;
+      const sx = value => margin.left + ((value - xMin) / (xMax - xMin)) * plotW;
+      const sy = value => margin.top + (1 - ((value - yMin) / (yMax - yMin))) * plotH;
+      const grid = [0, 0.25, 0.5, 0.75, 1].map(step => {
+        const y = margin.top + step * plotH;
+        return `<line x1="${margin.left}" y1="${y}" x2="${width - margin.right}" y2="${y}" stroke="#e5ebe2"/><text x="10" y="${y + 4}" font-size="11" fill="#68776f">${(yMax - step * (yMax - yMin)).toFixed(yMax <= 1 ? 2 : 0)}</text>`;
+      }).join("");
+      const thresholdLines = (options.thresholds || []).map(item => {
+        const y = sy(item.value);
+        return `<line x1="${margin.left}" y1="${y}" x2="${width - margin.right}" y2="${y}" stroke="${item.color}" stroke-dasharray="7 7" stroke-width="2"/><text x="${width - margin.right - 118}" y="${y - 7}" font-size="12" fill="${item.color}">${item.label}</text>`;
+      }).join("");
+      const lines = series.map(item => {
+        const d = item.points.map((point, index) => `${index === 0 ? "M" : "L"} ${sx(point.x).toFixed(1)} ${sy(point.y).toFixed(1)}`).join(" ");
+        return `<path d="${d}" fill="none" stroke="${item.color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }).join("");
+
+      target.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Gráfico de linha"><rect width="${width}" height="${height}" fill="#fffefa"/>${grid}<line x1="${margin.left}" y1="${height - margin.bottom}" x2="${width - margin.right}" y2="${height - margin.bottom}" stroke="#b6c2bb"/><line x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${height - margin.bottom}" stroke="#b6c2bb"/>${thresholdLines}${lines}<text x="${width / 2 - 34}" y="${height - 10}" font-size="12" fill="#68776f">tempo min</text></svg>`;
+      legend.innerHTML = series.map(item => `<span><i class="dot" style="background:${item.color}"></i>${item.name}</span>`).join("");
+    }
+
+    function drawLedTimeline(targetId, legendId, lanes) {
+      const target = document.getElementById(targetId);
+      const legend = document.getElementById(legendId);
+      const width = 900;
+      const height = 220;
+      const margin = { top: 36, right: 26, bottom: 34, left: 150 };
+      const xMin = 0;
+      const xMax = 300;
+      const sx = value => margin.left + ((value - xMin) / (xMax - xMin)) * (width - margin.left - margin.right);
+
+      const laneSvg = lanes.map((lane, laneIndex) => {
+        const y = margin.top + laneIndex * 72;
+        const segments = lane.rows.map((row, index) => {
+          const next = lane.rows[index + 1]?.tempo_min ?? 305;
+          const x = sx(row.tempo_min);
+          const w = Math.max(3, sx(next) - x);
+          return `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="32" fill="${LED_COLORS[row.led]}"/>`;
+        }).join("");
+        return `<text x="18" y="${y + 21}" font-size="13" font-weight="700" fill="#24312d">${lane.name}</text>${segments}`;
+      }).join("");
+
+      const ticks = [0, 100, 200, 300].map(tick => `<text x="${sx(tick) - 12}" y="${height - 10}" font-size="12" fill="#68776f">${tick}</text>`).join("");
+      target.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Linha do tempo do LED"><rect width="${width}" height="${height}" fill="#fffefa"/><line x1="${margin.left}" y1="${height - margin.bottom}" x2="${width - margin.right}" y2="${height - margin.bottom}" stroke="#b6c2bb"/>${laneSvg}${ticks}</svg>`;
+      legend.innerHTML = Object.entries(LED_COLORS).map(([name, color]) => `<span><i class="dot" style="background:${color}"></i>${name}</span>`).join("");
+    }
+
+    function attachEvents() {
+      document.getElementById("profileButtons").addEventListener("click", event => {
+        const button = event.target.closest("[data-profile]");
+        if (!button) return;
+        state.profileKey = button.dataset.profile;
+        state.threshold = PROFILES[state.profileKey].adjusted.threshold;
+        state.rate = PROFILES[state.profileKey].adjusted.rate;
+        document.getElementById("thresholdInput").value = state.threshold;
+        document.getElementById("rateInput").value = state.rate;
+        renderInteractive();
+      });
+
+      document.getElementById("thresholdInput").addEventListener("input", event => {
+        state.threshold = Number(event.target.value);
+        renderInteractive();
+      });
+
+      document.getElementById("rateInput").addEventListener("input", event => {
+        state.rate = Number(event.target.value);
+        renderInteractive();
+      });
+    }
+
+    renderStaticSections();
+    attachEvents();
+    renderInteractive();
+  </script>
+</body>
+</html>

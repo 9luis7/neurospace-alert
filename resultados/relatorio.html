@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Relatorio NeuroSpace Alert</title>
+  <style>
+body { font-family: Arial, sans-serif; margin: 32px; color: #1f2933; line-height: 1.45; }
+h1, h2, h3 { color: #102a43; }
+.card { border: 1px solid #d9e2ec; border-radius: 8px; padding: 16px; margin: 12px 0; background: #f8fbff; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; font-size: 14px; }
+th, td { border: 1px solid #d9e2ec; padding: 8px; text-align: left; }
+th { background: #e6f0fa; }
+.badge { display: inline-block; padding: 3px 8px; border-radius: 999px; background: #d9e2ec; }
+.small { color: #52606d; font-size: 13px; }
+</style>
+</head>
+<body>
+  <h1>Relatorio comparativo NeuroSpace Alert</h1>
+  <p class="small">Gerado automaticamente a partir do dataset <code>dataset_neurosensor_espacial_5h.csv</code>.</p>
+
+  <h2>Objetivo</h2>
+  <p>Comparar a simulacao original do sensor neuromorfico com uma segunda rodada usando valores alterados de limiar. O objetivo e observar como a sensibilidade do sensor muda ao detectar uma condicao critica em ambiente espacial.</p>
+
+  <h2>Dataset</h2>
+  <div class="card">
+    <p><strong>Leituras:</strong> 61</p>
+    <p><strong>Periodo simulado:</strong> 0 a 300 minutos</p>
+    <p><strong>Distribuicao real:</strong> NORMAL: 31, ATENCAO: 9, CRITICA: 21</p>
+    <p><strong>Primeira ATENCAO real:</strong> 155 min</p>
+    <p><strong>Primeira CRITICA real:</strong> 200 min</p>
+  </div>
+
+  <h2>Valores testados</h2>
+  <p>A rodada original usa exatamente os valores que vieram no notebook. A rodada alterada aumenta o limiar em 1 V nos tres ajustes, mantendo a taxa de chaveamento.</p>
+  <table><thead><tr><th>grupo</th><th>ajuste</th><th>V_limiar</th><th>taxa_chaveamento</th><th>primeiro_LED_nao_apagado_min</th><th>primeiro_LED_vermelho_min</th><th>estado_memristor_final</th><th>LED_final</th></tr></thead><tbody><tr><td>Original</td><td>Ajuste_A_sensivel</td><td>24</td><td>0.006</td><td>170</td><td>190</td><td>1.0</td><td>VERMELHO</td></tr><tr><td>Original</td><td>Ajuste_B_equilibrado</td><td>28</td><td>0.005</td><td>205</td><td>225</td><td>0.991</td><td>VERMELHO</td></tr><tr><td>Original</td><td>Ajuste_C_conservador</td><td>32</td><td>0.004</td><td>245</td><td>280</td><td>0.786</td><td>VERMELHO</td></tr><tr><td>Alterado</td><td>Ajuste_A_sensivel_alterado</td><td>25</td><td>0.006</td><td>180</td><td>195</td><td>1.0</td><td>VERMELHO</td></tr><tr><td>Alterado</td><td>Ajuste_B_equilibrado_alterado</td><td>29</td><td>0.005</td><td>210</td><td>235</td><td>0.98</td><td>VERMELHO</td></tr><tr><td>Alterado</td><td>Ajuste_C_conservador_alterado</td><td>33</td><td>0.004</td><td>260</td><td>300</td><td>0.67</td><td>VERMELHO</td></tr></tbody></table>
+
+  <h2>Diferenca entre original e alterado</h2>
+  <p>Os deltas mostram quantos minutos a mais o sensor demorou para mudar de estado depois da alteracao.</p>
+  <table><thead><tr><th>ajuste</th><th>original</th><th>alterado</th><th>delta_LED_nao_apagado_min</th><th>delta_LED_vermelho_min</th></tr></thead><tbody><tr><td>A</td><td>Ajuste_A_sensivel</td><td>Ajuste_A_sensivel_alterado</td><td>10</td><td>5</td></tr><tr><td>B</td><td>Ajuste_B_equilibrado</td><td>Ajuste_B_equilibrado_alterado</td><td>5</td><td>10</td></tr><tr><td>C</td><td>Ajuste_C_conservador</td><td>Ajuste_C_conservador_alterado</td><td>15</td><td>20</td></tr></tbody></table>
+
+  <h2>Leitura tecnica</h2>
+  <p>Ao aumentar o limiar, o sensor fica menos sensivel. Isso atrasa a transicao para AMARELO e VERMELHO. Esse comportamento e esperado, porque o memristor virtual precisa de uma tensao maior para acumular estado.</p>
+  <p>O ajuste A continua sendo mais sensivel. O ajuste C fica mais conservador e pode atrasar demais o alerta. O ajuste B alterado fica como meio termo.</p>
+
+  <h2>Ajuste recomendado</h2>
+  <div class="card">
+    <p><span class="badge">Recomendado</span> <strong>Ajuste_B_equilibrado_alterado</strong></p>
+    <p><strong>V_limiar:</strong> 29 V</p>
+    <p><strong>taxa_chaveamento:</strong> 0.005</p>
+    <p><strong>Primeiro LED nao apagado:</strong> 210 min</p>
+    <p><strong>Primeiro LED vermelho:</strong> 235 min</p>
+    <p>Esse ajuste reduz falsos disparos em relacao ao ajuste mais sensivel e ainda gera alerta antes do final da janela critica simulada.</p>
+  </div>
+
+  <h2>Ultimas leituras do ajuste recomendado</h2>
+  <table><thead><tr><th>tempo_min</th><th>temperatura_C</th><th>radiacao_uSv_h</th><th>poeira_pct</th><th>condicao_real</th><th>V_entrada</th><th>estado_memristor</th><th>LED</th><th>diagnostico_sensor</th></tr></thead><tbody><tr><td>230</td><td>46.3</td><td>2.28</td><td>69.2</td><td>CRITICA</td><td>34.81</td><td>0.645</td><td>AMARELO</td><td>OBSERVACAO</td></tr><tr><td>235</td><td>47.8</td><td>2.32</td><td>69.1</td><td>CRITICA</td><td>35.44</td><td>0.702</td><td>VERMELHO</td><td>ALERTA_CRITICO</td></tr><tr><td>240</td><td>47.7</td><td>2.33</td><td>69.8</td><td>CRITICA</td><td>35.48</td><td>0.75</td><td>VERMELHO</td><td>ALERTA_CRITICO</td></tr><tr><td>245</td><td>46.5</td><td>2.29</td><td>70.7</td><td>CRITICA</td><td>34.99</td><td>0.788</td><td>VERMELHO</td><td>ALERTA_CRITICO</td></tr><tr><td>250</td><td>48.2</td><td>2.39</td><td>72.9</td><td>CRITICA</td><td>36.03</td><td>0.825</td><td>VERMELHO</td><td>ALERTA_CRITICO</td></tr><tr><td>255</td><td>48.0</td><td>2.41</td><td>74.3</td><td>CRITICA</td><td>36.12</td><td>0.856</td><td>VERMELHO</td><td>ALERTA_CRITICO</td></tr><tr><td>260</td><td>48.0</td><td>2.52</td><td>74.8</td><td>CRITICA</td><td>36.49</td><td>0.883</td><td>VERMELHO</td><td>ALERTA_CRITICO</td></tr><tr><td>265</td><td>49.1</td><td>2.43</td><td>76.3</td><td>CRITICA</td><td>36.65</td><td>0.905</td><td>VERMELHO</td><td>ALERTA_CRITICO</td></tr><tr><td>270</td><td>49.6</td><td>2.47</td><td>75.1</td><td>CRITICA</td><td>36.9</td><td>0.924</td><td>VERMELHO</td><td>ALERTA_CRITICO</td></tr><tr><td>275</td><td>49.6</td><td>2.47</td><td>78.4</td><td>CRITICA</td><td>37.07</td><td>0.939</td><td>VERMELHO</td><td>ALERTA_CRITICO</td></tr><tr><td>280</td><td>48.5</td><td>2.43</td><td>75.3</td><td>CRITICA</td><td>36.4</td><td>0.951</td><td>VERMELHO</td><td>ALERTA_CRITICO</td></tr><tr><td>285</td><td>49.0</td><td>2.53</td><td>81.5</td><td>CRITICA</td><td>37.15</td><td>0.961</td><td>VERMELHO</td><td>ALERTA_CRITICO</td></tr><tr><td>290</td><td>49.6</td><td>2.53</td><td>77.6</td><td>CRITICA</td><td>37.14</td><td>0.969</td><td>VERMELHO</td><td>ALERTA_CRITICO</td></tr><tr><td>295</td><td>50.1</td><td>2.53</td><td>74.8</td><td>CRITICA</td><td>37.17</td><td>0.975</td><td>VERMELHO</td><td>ALERTA_CRITICO</td></tr><tr><td>300</td><td>49.2</td><td>2.47</td><td>74.6</td><td>CRITICA</td><td>36.75</td><td>0.98</td><td>VERMELHO</td><td>ALERTA_CRITICO</td></tr></tbody></table>
+
+  <h2>Arquivos gerados</h2>
+  <ul>
+    <li><code>saida_original_Ajuste_B_equilibrado.csv</code></li>
+    <li><code>saida_alterada_Ajuste_B_equilibrado.csv</code></li>
+    <li><code>comparativo_transicoes.csv</code></li>
+    <li><code>comparativo_diferencas.csv</code></li>
+    <li><code>relatorio_neurospace_alert.html</code></li>
+  </ul>
+</body>
+</html>
