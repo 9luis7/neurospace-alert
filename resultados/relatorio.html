@@ -20,6 +20,9 @@ th { background: #e6f0fa; }
 
   <h2>Objetivo</h2>
   <p>Comparar a simulacao original do sensor neuromorfico com uma segunda rodada usando valores alterados de limiar. O objetivo e observar como a sensibilidade do sensor muda ao detectar uma condicao critica em ambiente espacial.</p>
+  <div class="card">
+    <p><strong>Cuidado de uso:</strong> este relatorio usa dados sinteticos para fins academicos. O LED deve ser lido como apoio de triagem, nao como decisao autonoma. Qualquer mudanca de limiar precisa manter rastreavel o impacto no primeiro aviso, no primeiro alerta vermelho e no estado final do memristor.</p>
+  </div>
 
   <h2>Dataset</h2>
   <div class="card">
@@ -50,6 +53,7 @@ th { background: #e6f0fa; }
     <p><strong>Primeiro LED nao apagado:</strong> 210 min</p>
     <p><strong>Primeiro LED vermelho:</strong> 235 min</p>
     <p>Esse ajuste reduz falsos disparos em relacao ao ajuste mais sensivel e ainda gera alerta antes do final da janela critica simulada.</p>
+    <p>A escolha prioriza equilibrio entre antecedencia e estabilidade. Em uso real, a saida precisaria ser validada com dados reais, calibracao periodica e revisao por uma equipe responsavel.</p>
   </div>
 
   <h2>Ultimas leituras do ajuste recomendado</h2>

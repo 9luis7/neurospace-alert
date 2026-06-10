@@ -66,6 +66,16 @@ não há nada a instalar.
    (e relaxa lentamente abaixo dele), simulando memória e baixo consumo.
 5. **LED**: `w ≥ 0.65` → VERMELHO · `w ≥ 0.35` → AMARELO · caso contrário → APAGADO.
 
+Como camada mínima de governança acadêmica, a leitura do protótipo segue quatro
+cuidados simples:
+
+- o dataset é sintético e serve para estudo, não para operação real;
+- o LED é uma sinalização de apoio e não substitui revisão humana;
+- qualquer ajuste de limiar deve comparar o tempo do primeiro aviso com a
+  condição real simulada;
+- mudanças futuras precisam registrar o impacto em `primeiro_LED_nao_apagado_min`,
+  `primeiro_LED_vermelho_min` e no estado final do memristor.
+
 Cada grupo calibra dois parâmetros — `V_limiar` (limiar de disparo) e
 `taxa_chaveamento` (velocidade de acúmulo) — em três ajustes: **A (sensível)**,
 **B (equilibrado)** e **C (conservador)**.
@@ -93,6 +103,12 @@ O ajuste B equilibrado entrega um disparo próximo da condição crítica real
 (200 min) **sem ser sensível demais** como o ajuste A, evitando alarmes precoces,
 e sem o atraso do ajuste C conservador. O detalhamento numérico completo está em
 `resultados/resumo_execucao.json` e o relatório em `resultados/relatorio.html`.
+
+A recomendação considera o equilíbrio entre antecedência e estabilidade, não só o
+alerta mais cedo. Em um cenário real, esse tipo de saída deveria ser tratado como
+triagem técnica: o sistema destaca risco, mas a decisão final dependeria de
+validação operacional, calibração com dados reais e acompanhamento por equipe
+responsável.
 
 ---
 
